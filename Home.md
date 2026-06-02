@@ -1,0 +1,327 @@
+# JETT (Just Enough Tooltips) 使用指南
+
+> 版本：v1.1 | Minecraft 1.16.x | Forge 36.2+
+
+---
+
+## 这个模组是做什么的？
+
+JETT 让你**完全掌控物品提示框（tooltip）的显示内容**——隐藏你不想要的属性行、自定义添加文字、删除物品名称、用正则过滤任意行。纯客户端，只改你看到的，不影响游戏数据。
+
+---
+
+## 快速开始
+
+1. 把 `JETT-1.16.x-1.1.jar` 丢进 `mods/` 文件夹
+2. 启动游戏一次，会自动生成配置文件 `config/jett-common.toml`
+3. 关闭游戏，打开配置，按需开启功能
+4. 重新进游戏，效果生效
+
+> **提示：** 部分配置支持热加载（改完文件切回游戏即可生效），但建议每次改完配置后重启游戏。
+
+---
+
+## 配置文件位置
+
+```
+.minecraft/
+  └── config/
+      └── jett-common.toml    ← 这个文件
+```
+
+---
+
+## 功能详解
+
+### 1. 隐藏属性修饰符
+
+**有什么用？** 武器上的 "8 攻击伤害" / "1.6 攻击速度" 看腻了？关掉它们。
+
+**配置位置：** `[general]` → `hiddenAttributes`
+
+**填写规则：** 每一项是属性的注册名。下表是原版全部 9 种属性：
+
+| 配置名 | 对应 tooltip 显示（中文/英文） |
+|---|---|
+| `generic.attack_damage` | 攻击伤害 / Attack Damage |
+| `generic.attack_speed` | 攻击速度 / Attack Speed |
+| `generic.armor` | 护甲值 / Armor |
+| `generic.armor_toughness` | 盔甲韧性 / Armor Toughness |
+| `generic.knockback_resistance` | 击退抗性 / Knockback Resistance |
+| `generic.max_health` | 最大生命值 / Max Health |
+| `generic.movement_speed` | 移动速度 / Movement Speed |
+| `generic.attack_knockback` | 攻击击退 / Attack Knockback |
+| `generic.luck` | 幸运 / Luck |
+
+**示例：**
+
+```toml
+# 只隐藏攻击伤害和攻击速度（最常用的设置）
+hiddenAttributes = ["generic.attack_damage", "generic.attack_speed"]
+
+# 连护甲值一起隐藏
+hiddenAttributes = ["generic.attack_damage", "generic.attack_speed", "generic.armor"]
+
+# 隐藏全部原版属性
+hiddenAttributes = [
+    "generic.attack_damage",
+    "generic.attack_speed",
+    "generic.armor",
+    "generic.armor_toughness",
+    "generic.knockback_resistance",
+    "generic.max_health",
+    "generic.movement_speed",
+    "generic.attack_knockback",
+    "generic.luck"
+]
+
+# 不隐藏任何属性（默认状态）
+hiddenAttributes = []
+```
+
+**注意：** 其他模组的属性（如 EpicFight 的眩晕护甲）也可以隐藏，填对应的注册名即可。
+
+---
+
+### 2. 隐藏槽位标题行
+
+**有什么用？** "在主手时："、"在副手时："、"在头盔时：" 这些标题行也可以去掉。
+
+**配置位置：** `[slotHeaders]`
+
+**可用开关：**
+
+| 开关 | 对应标题 |
+|---|---|
+| `hideMainhand` | 在主手时 / When in main hand |
+| `hideOffhand` | 在副手时 / When in off hand |
+| `hideHead` | 在头盔时 / When on head |
+| `hideChest` | 在盔甲时 / When on body |
+| `hideLegs` | 在护腿时 / When on legs |
+| `hideFeet` | 在靴子时 / When on feet |
+
+**示例：**
+
+```toml
+[slotHeaders]
+    hideMainhand = true   # 隐藏主手标题
+    hideOffhand  = false  # 保留副手标题
+    hideHead     = false
+    hideChest    = true
+    hideLegs     = false
+    hideFeet     = false
+```
+
+---
+
+### 3. 物品白名单
+
+**有什么用？** 加了白名单的物品，JETT **不会碰它的 tooltip**——属性保留、标题保留、一切照原样显示。
+
+**配置位置：**
+
+| 白名单 | 作用范围 |
+|---|---|
+| `[general] itemWhitelist` | 全局：跳过所有 JETT 处理 |
+| `[slotHeaders] slotHeaderWhitelist` | 仅：槽位标题行不被隐藏 |
+
+**格式：** `modid:item_name`，每行一个。
+
+**示例：**
+
+```toml
+[general]
+    # 这些物品完全不受 JETT 影响
+    itemWhitelist = ["minecraft:diamond_sword", "minecraft:netherite_sword"]
+
+[slotHeaders]
+    # 只有槽位标题不受影响，属性照常隐藏
+    slotHeaderWhitelist = ["minecraft:iron_chestplate"]
+```
+
+---
+
+### 4. 自定义 tooltip 文字
+
+**有什么用？** 给物品添加你想显示的任何文字。
+
+**配置位置：** `[customTooltips]` → `customTooltips`
+
+**基本格式：**
+
+```
+"物品注册名=要显示的文字"
+```
+
+**指定位置：** 在文字前加 `行号:`，可以控制插在第几行：
+
+```
+"物品注册名=2:要显示的文字"   → 插在第 2 行（0 是第一行）
+"物品注册名=要显示的文字"     → 不加行号 = 追加到末尾
+```
+
+**支持原版颜色 & 格式代码：**
+
+| 代码 | 效果 | 代码 | 效果 |
+|---|---|---|---|
+| `§0` | 黑色 | `§a` | 绿色 |
+| `§1` | 深蓝 | `§b` | 亮蓝 |
+| `§2` | 深绿 | `§c` | 红色 |
+| `§3` | 青色 | `§d` | 粉色 |
+| `§4` | 深红 | `§e` | 黄色 |
+| `§5` | 紫色 | `§f` | 白色 |
+| `§6` | 金色 | `§7` | 灰色 |
+| `§8` | 深灰 | `§9` | 蓝色 |
+| `§k` | 乱码 | `§l` | **粗体** |
+| `§m` | ~~删除线~~ | `§n` | <u>下划线</u> |
+| `§o` | *斜体* | `§r` | 重置格式 |
+
+> **重要：颜色代码必须写在格式代码前面！** 例如 `§b§o文字`（亮蓝+斜体）生效，`§o§b文字` 则斜体失效只有颜色。
+
+**多条目、同位置、保序：** 多条同位置的条目按配置顺序排列，不会互相覆盖。
+
+**示例大全：**
+
+```toml
+[customTooltips]
+    customTooltips = [
+        # 基础用法：末尾追加
+        "minecraft:iron_sword=自制的铁剑",
+
+        # 带颜色
+        "minecraft:diamond_sword=§b§o钻石制品",
+
+        # 指定位置：插在第 1 行（物品名后面）
+        "minecraft:diamond_sword=1:§b[稀有]",
+
+        # 指定位置：插在第 0 行（物品名前面）
+        "minecraft:golden_apple=0:§e§l★ 神器 ★",
+
+        # 多条目不同位置
+        "minecraft:netherite_sword=1:§4§l传说级",
+        "minecraft:netherite_sword=§8耐久: 无限"
+    ]
+```
+
+**效果预览：** 以上配置让下界合金剑显示为：
+
+```
+§e§l★ 神器 ★
+下界合金剑                ← 原始名称
+§4§l传说级                 ← 第 1 行插入
+ 8 攻击伤害                ← 原始属性（没被隐藏的话）
+§8耐久: 无限               ← 末尾追加
+```
+
+---
+
+### 5. 隐藏物品名称
+
+**有什么用？** 去掉物品名，配合自定义 tooltip 实现完全重命名。
+
+**配置位置：** `[general]`
+
+**两种模式：**
+
+| 模式 | 配置项 | 用法 |
+|---|---|---|
+| 指定物品 | `hideItemNames` | 列出要隐藏名称的物品 |
+| 全局隐藏 | `hideAllItemNames` | 设为 `true`，所有物品名消失 |
+
+**白名单：** `itemNameWhitelist` 在全局隐藏时保留指定物品的名称。
+
+**示例：**
+
+```toml
+[general]
+    # 模式一：只隐藏铁剑和钻石剑的名称
+    hideItemNames = ["minecraft:iron_sword", "minecraft:diamond_sword"]
+
+    # 模式二：隐藏所有物品名称，但保留下界合金剑的名字
+    hideAllItemNames = true
+    itemNameWhitelist = ["minecraft:netherite_sword"]
+```
+
+---
+
+### 6. 正则表达式删除
+
+**有什么用？** 用正则匹配任意 tooltip 行，匹配到的直接删除。最灵活的功能。
+
+**配置位置：** `[regexRemove]`
+
+**三种模式：**
+
+| 模式 | 配置项 | 说明 |
+|---|---|---|
+| 全局正则 | `regexRemove` | 匹配所有物品 |
+| 按物品正则 | `perItemRegexRemove` | 仅对指定物品生效 |
+| 白名单 | `regexRemoveWhitelist` | 上面的物品跳过全局正则 |
+
+**注意：** `Matcher.find()` 匹配行中**任意位置**，不是只匹配开头。写 `A` 会匹配到所有含 "A" 的行（不区分大小写需要加 `(?i)`）。
+
+**常用正则示例：**
+
+| 要删除的内容 | 正则 |
+|---|---|
+| 包含 "Attack Damage" 的行 | `Attack Damage` |
+| 包含 "攻击伤害" 的行 | `攻击伤害` |
+| 所有槽位标题行 | `在.*：` 或 `When in` |
+| 所有带数字的行 | `\d` |
+| 排除正数（绿/蓝色） | `\+\d+` |
+| 排除负数（红色） | `-\d+` |
+| 不区分大小写匹配 armor | `(?i)armor` |
+| 完全等于某一整行 | `^行文本内容$` |
+
+**示例：**
+
+```toml
+[regexRemove]
+    # 全局：删除所有含 "Attack Damage" 的行
+    regexRemove = ["Attack Damage", "攻击伤害"]
+
+    # 白名单：钻石剑不受全局正则影响
+    regexRemoveWhitelist = ["minecraft:diamond_sword"]
+
+    # 按物品：只对铁剑删除含 "Speed" 的行
+    perItemRegexRemove = ["minecraft:iron_sword=Speed"]
+```
+
+**执行顺序：** 正则删除是最后一步，会覆盖前面所有功能的结果，包括自定义 tooltip。
+
+---
+
+## 功能执行顺序
+
+了解顺序有助于排查"为什么不该出现的还在/该出现的不在"的问题：
+
+```
+1. 隐藏物品名称           (hideItemNames / hideAllItemNames)
+2. 检查全局白名单           (itemWhitelist → 命中则跳过 3-6)
+3. 隐藏槽位标题行           (slotHeaders)
+4. 隐藏属性修饰符           (hiddenAttributes)
+5. 添加自定义 tooltip       (customTooltips)
+6. 正则删除 tooltip 行      (regexRemove — 最后执行)
+```
+
+---
+
+## 常见问题
+
+**Q: 我改了配置但游戏里没变化？**
+A: 部分配置支持热加载（改完文件切回游戏即可），但建议重启游戏以确保所有配置生效。
+
+**Q: 我在服务器玩，服务端需要装吗？**
+A: 不需要。JETT 是纯客户端模组，只有你自己看到效果。
+
+**Q: 怎么知道物品的注册名？**
+A: 按 F3+H 开启高级提示框，再按 F3+Q 查看具体物品 ID。或者安装 JEI，物品列表右下角显示注册名。
+
+**Q: 能对附魔书、药水等特殊物品生效吗？**
+A: 可以，只要知道注册名（如 `minecraft:enchanted_book`），所有物品都支持。
+
+**Q: 配置里的 "generic.xxx" 属性怎么来的？**
+A: 这是 Minecraft 内部的属性标识符。配置文件注释里已经全部列出了原版 9 种属性，直接复制粘贴即可。
+
+**Q: 自定义文字可以用中文吗？**
+A: 可以，UTF-8 编码支持所有语言。
