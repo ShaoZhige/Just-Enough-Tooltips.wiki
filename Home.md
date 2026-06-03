@@ -1,6 +1,6 @@
 # JETT (Just Enough Tooltips) 使用指南
 
-> 版本：v1.1 | Minecraft 1.16.x | Forge 36.2+
+> 版本：v1.2.0 | Minecraft 1.16.x | Forge 36.2+
 
 ---
 
@@ -12,7 +12,7 @@ JETT 让你**完全掌控物品提示框（tooltip）的显示内容**——隐�
 
 ## 快速开始
 
-1. 把 `JETT-1.16.x-1.1.jar` 丢进 `mods/` 文件夹
+1. 把 `JETT-1.16.x-1.2.0.jar` 丢进 `mods/` 文件夹
 2. 启动游戏一次，会自动生成配置文件 `config/jett-common.toml`
 3. 关闭游戏，打开配置，按需开启功能
 4. 重新进游戏，效果生效
@@ -83,7 +83,44 @@ hiddenAttributes = []
 
 ---
 
-### 2. 隐藏槽位标题行
+### 2. 合并多修饰符 🆕
+
+**有什么用？** 当同一个属性有多个修饰符时（比如武器基础攻击伤害 + 附魔加成），把它们合并成一行显示总值。
+
+**配置位置：** `[general]` → `mergeModifiers`
+
+**灵感来源：** NeoForge 内置的 `enableMergedAttributeTooltips` 功能。
+
+| 值 | 效果 |
+|---|---|
+| `false`（默认） | 多修饰符分行显示 |
+| `true` | 合并显示总值 |
+
+**效果对比：**
+
+```
+mergeModifiers = false:          mergeModifiers = true:
+   8 Attack Damage                +10 Attack Damage
+  +2 Attack Damage
+   1.6 Attack Speed               +0.2 Attack Speed
+  -1.4 Attack Speed
+```
+
+**示例：**
+
+```toml
+[general]
+    mergeModifiers = true
+```
+
+**注意事项：**
+- 只有**两个及以上**修饰符的属性才会被合并，单修饰符不受影响
+- 合并后如果该属性在 `hiddenAttributes` 中，整行仍然会被隐藏——合并和隐藏互不冲突
+- 合并行在原位置插入，不影响 tooltip 其他行的顺序
+
+---
+
+### 3. 隐藏槽位标题行
 
 **有什么用？** "在主手时："、"在副手时："、"在头盔时：" 这些标题行也可以去掉。
 
@@ -114,7 +151,7 @@ hiddenAttributes = []
 
 ---
 
-### 3. 物品白名单
+### 4. 物品白名单
 
 **有什么用？** 加了白名单的物品，JETT **不会碰它的 tooltip**——属性保留、标题保留、一切照原样显示。
 
@@ -141,7 +178,7 @@ hiddenAttributes = []
 
 ---
 
-### 4. 自定义 tooltip 文字
+### 5. 自定义 tooltip 文字
 
 **有什么用？** 给物品添加你想显示的任何文字。
 
@@ -215,7 +252,7 @@ hiddenAttributes = []
 
 ---
 
-### 5. 隐藏物品名称
+### 6. 隐藏物品名称
 
 **有什么用？** 去掉物品名，配合自定义 tooltip 实现完全重命名。
 
@@ -244,7 +281,7 @@ hiddenAttributes = []
 
 ---
 
-### 6. 正则表达式删除
+### 7. 正则表达式删除
 
 **有什么用？** 用正则匹配任意 tooltip 行，匹配到的直接删除。最灵活的功能。
 
@@ -297,11 +334,12 @@ hiddenAttributes = []
 
 ```
 1. 隐藏物品名称           (hideItemNames / hideAllItemNames)
-2. 检查全局白名单           (itemWhitelist → 命中则跳过 3-6)
+2. 检查全局白名单           (itemWhitelist → 命中则跳过 3-7)
 3. 隐藏槽位标题行           (slotHeaders)
-4. 隐藏属性修饰符           (hiddenAttributes)
-5. 添加自定义 tooltip       (customTooltips)
-6. 正则删除 tooltip 行      (regexRemove — 最后执行)
+4. 合并多修饰符             (mergeModifiers)
+5. 隐藏属性修饰符           (hiddenAttributes)
+6. 添加自定义 tooltip       (customTooltips)
+7. 正则删除 tooltip 行      (regexRemove — 最后执行)
 ```
 
 ---
