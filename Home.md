@@ -1,18 +1,18 @@
-# 提示酱（[JETT]Just Enough Tooltips）使用指南
+# JETT (Just Enough Tooltips) 使用指南
 
-> 版本：v1.2.0 | Minecraft 1.16.x | Forge 36.2+
+> 版本：v1.3.0 | Minecraft 1.16.x | Forge 36.2+
 
 ---
 
 ## 这个模组是做什么的？
 
-JETT 能让你**完全掌控物品提示框（tooltip）的显示内容**——隐藏你不想要的属性行、自定义添加文字、删除物品名称、用正则过滤任意行。纯客户端，只改你看到的，不影响游戏数据。
+JETT 让你**完全掌控物品提示框（tooltip）的显示内容**——隐藏不想要的属性行、添加全局/按物品的自定义文字、合并多修饰符、删除物品名称、用正则过滤任意行。纯客户端，只改你看到的，不影响游戏数据。
 
 ---
 
 ## 快速开始
 
-1. 把 `JETT-1.16.x-1.2.0.jar` 丢进 `mods/` 文件夹
+1. 把 `JETT-1.16.x-1.3.0.jar` 丢进 `mods/` 文件夹
 2. 启动游戏一次，会自动生成配置文件 `config/jett-common.toml`
 3. 关闭游戏，打开配置，按需开启功能
 4. 重新进游戏，效果生效
@@ -196,7 +196,46 @@ mergeModifiers = false:          mergeModifiers = true:
 
 ---
 
-### 5. 自定义 tooltip 文字
+### 5. 全局提示文字 <sup>v1.3.0</sup>
+
+**有什么用？** 给**所有物品**统一加上一行文字——比如服务器名称、整合包包水印、使用提示等。不需要每个物品单独配置。
+
+**配置位置：** `[globalTooltip]`
+
+**两个配置项：**
+
+| 配置项 | 类型 | 说明 |
+|---|---|---|
+| `globalTooltip` | 字符串 | 要显示的文字（空 = 禁用） |
+| `globalTooltipBlacklist` | 列表 | 不显示全局提示的物品（格式：`modid:item_name`） |
+
+**格式规则：**
+
+```
+"text"    → 追加到 tooltip 末尾
+"N:text"  → 插入到第 N 行（0 = 第一行）
+""        → 禁用
+```
+
+**示例：**
+
+```toml
+[globalTooltip]
+    # 在所有物品末尾附加灰色提示
+    globalTooltip = "§7§o右键使用"
+
+    # 在所有物品第一行加上金色标题
+    globalTooltip = "0:§e§l★ 服务器物品 ★"
+
+    # 排除空气和屏障方块
+    globalTooltipBlacklist = ["minecraft:air", "minecraft:barrier"]
+```
+
+**支持的格式代码：** 与自定义 tooltip 相同（见下方第 6 节的颜色代码表）。
+
+---
+
+### 6. 自定义 tooltip 文字
 
 **有什么用？** 给物品添加你想显示的任何文字。
 
@@ -205,8 +244,15 @@ mergeModifiers = false:          mergeModifiers = true:
 **基本格式：**
 
 ```
-"物品注册名=要显示的文字"
+"key=[N:]要显示的文字"
 ```
+
+**key 支持两种写法：**
+
+| 写法 | 示例 | 说明 |
+|---|---|---|
+| 单个物品 | `minecraft:diamond_sword` | 只对钻石剑生效 |
+| 多物品 <sup>v1.3.0</sup> | `minecraft:diamond,diamond_block,emerald` | 逗号分隔，一条配置覆盖多个物品 |
 
 **指定位置：** 在文字前加 `行号:`，可以控制插在第几行：
 
@@ -254,7 +300,10 @@ mergeModifiers = false:          mergeModifiers = true:
 
         # 多条目不同位置
         "minecraft:netherite_sword=1:§4§l传说级",
-        "minecraft:netherite_sword=§8耐久: 无限"
+        "minecraft:netherite_sword=§8耐久: 无限",
+
+        # 多物品共用（逗号分隔）
+        "minecraft:diamond,diamond_block,emerald=0:§b★ 闪闪发光 ★"
     ]
 ```
 
@@ -270,7 +319,7 @@ mergeModifiers = false:          mergeModifiers = true:
 
 ---
 
-### 6. 隐藏物品名称
+### 7. 隐藏物品名称
 
 **有什么用？** 去掉物品名，配合自定义 tooltip 实现完全重命名。
 
@@ -299,7 +348,7 @@ mergeModifiers = false:          mergeModifiers = true:
 
 ---
 
-### 7. 正则表达式删除
+### 8. 正则表达式删除
 
 **有什么用？** 用正则匹配任意 tooltip 行，匹配到的直接删除。最灵活的功能。
 
@@ -352,16 +401,17 @@ mergeModifiers = false:          mergeModifiers = true:
 
 ```
 1. 隐藏物品名称        — 删除第一行。hideItemNames 指定物品 / hideAllItemNames 全局
-2. 白名单检查          — itemWhitelist 命中则跳过 3-7，只保留 1+8
-3. 隐藏槽位标题行       — slotHeaders 逐槽位开关，slotHeaderWhitelist 例外
-4. 合并多修饰符          — mergeModifiers 将同属性多行汇总为一行（CRT/KubeJS 兼容）
-5. 隐藏属性修饰符       — hiddenAttributes 按注册名删除匹配行（含合并后的行）
-6. 添加自定义文字       — customTooltips 在指定位置插入，支持颜色代码和行号控制
-7. 正则删除            — regexRemove 全局匹配 + perItemRegexRemove 按物品匹配
+2. 全局提示文字 🆕     — globalTooltip 对所有物品（黑名单除外）添加统一文字
+3. 白名单检查          — itemWhitelist 命中则跳过 4-9，只保留 2+7
+4. 隐藏槽位标题行       — slotHeaders 逐槽位开关，slotHeaderWhitelist 例外
+5. 合并多修饰符          — mergeModifiers 将同属性多行汇总为一行（CRT/KubeJS 兼容）
+6. 隐藏属性修饰符       — hiddenAttributes 按注册名删除匹配行（含合并后的行）
+7. 添加自定义文字       — customTooltips 在指定位置插入，支持多物品共用和颜色代码
+8. 正则删除            — regexRemove 全局匹配 + perItemRegexRemove 按物品匹配
                          regexRemoveWhitelist 白名单排除。最后执行，可删除前面任何结果
 ```
 
-> 💡 关键点：`hiddenAttributes` 在合并之后执行 → 合并后的行一样可以被隐藏。`regexRemove` 在最后 → 就算自定义文字加上了，也能用正则删掉。
+> 💡 关键点：`globalTooltip` 在白名单检查之前执行 → 白名单物品也能收到全局提示。`hiddenAttributes` 在合并之后执行 → 合并后的行一样可以被隐藏。`regexRemove` 在最后 → 就算自定义文字加上了，也能用正则删掉。
 
 ---
 
@@ -393,3 +443,15 @@ A: 在 `[general]` 中设置 `debug = true`，游戏控制台会输出属性检�
 
 **Q: 自定义文字可以用中文吗？**
 A: 可以，UTF-8 编码支持所有语言。
+
+**Q: 全局提示和按物品提示有什么区别？**
+A: `globalTooltip` 是对所有物品统一添加，`customTooltips` 是指定物品单独添加。两者可以同时使用，全局提示先执行。
+
+**Q: 怎么让一条配置覆盖多个物品？**
+A: `customTooltips` 的 key 用逗号分隔即可：`"minecraft:diamond,diamond_block,emerald=0:§b★ Gem ★"`。`globalTooltip` 本身就是对所有物品生效，不需要指定物品。
+
+**Q: 全局提示会不会覆盖自定义提示？**
+A: 不会。两者独立执行，互不冲突。全局提示先插入，自定义提示后插入，可以在不同位置叠加。
+
+**Q: 我只想给大部分物品加全局提示，但少数几个不要，怎么办？**
+A: 用 `globalTooltipBlacklist` 把这些物品列入黑名单即可。
