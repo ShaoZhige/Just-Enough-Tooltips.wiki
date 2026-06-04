@@ -79,44 +79,62 @@ hiddenAttributes = [
 hiddenAttributes = []
 ```
 
-**注意：** 其他模组的属性也可以隐藏，填对应的注册名即可。
+**注意：** 其他模组的属性也可以隐藏，填对应的注册名即可。如果你安装了 CraftTweaker，可以用 `/ct dump attribute` 指令导出所有可用属性的完整列表。
 
 ---
 
-### 2. 合并多修饰符 🆕
+### 2. 合并多修饰符
 
-**有什么用？** 当同一个属性有多个修饰符时（比如武器基础攻击伤害 + 附魔加成），把它们合并成一行显示总值。
+**有什么用？** 当同种属性有多个修饰符时（如武器基础值 ++CRT 额外加成 + 装备词条叠加），合并成一行显示总值。
 
 **配置位置：** `[general]` → `mergeModifiers`
 
-**灵感来源：** NeoForge 内置的 `enableMergedAttributeTooltips` 功能。
+**灵感来源：** NeoForge 内置的 `enableMergedAttributeTooltips` 功能（`AttributeUtil.applyTextFor`）。
 
 | 值 | 效果 |
 |---|---|
 | `false`（默认） | 多修饰符分行显示 |
 | `true` | 合并显示总值 |
 
+**合并规则：**
+
+| 属性 | 显示格式 | 颜色 |
+|---|---|---|
+| 攻击伤害 | ` 8 Attack Damage`（总值 = API 和 + 1） | 绿色 |
+| 攻击速度 | ` 1.6 Attack Speed`（总值 = API 和 + 4） | 绿色 |
+| 其他所有属性 | ` +6 Armor` 或 ` -2 Armor`（总值 = API 和） | 蓝色 / 红色 |
+
+> 攻击伤害和攻击速度是原版默认修饰符，合并后继承无符号显示风格；其他属性保持 `+/-` 符号风格。
+
+**运算支持：**
+- ✅ 加法（ADDITION）— 正常累加
+- ✅ 减法（负值的 ADDITION）— 自动纳入求和
+- ❌ 乘法（MULTIPLY_BASE / MULTIPLY_TOTAL）— 检测到则跳过该属性，保留原样
+
 **效果对比：**
 
 ```
+钻石剑 + CRT 加 1 伤害：
 mergeModifiers = false:          mergeModifiers = true:
-   8 Attack Damage                +10 Attack Damage
-  +2 Attack Damage
-   1.6 Attack Speed               +0.2 Attack Speed
-  -1.4 Attack Speed
+   2 攻击伤害                      8 攻击伤害        （绿色）
+   7 攻击伤害
+   1.6 攻击速度                   1.6 攻击速度      （绿色）
+
+钻石胸甲 + CRT 加 3 护甲：
+mergeModifiers = false:          mergeModifiers = true:
+   8 护甲值                       +11 护甲值        （蓝色）
+  +3 护甲值
 ```
 
-**示例：**
-
-```toml
-[general]
-    mergeModifiers = true
-```
+**兼容性：**
+- 兼容 **CraftTweaker** 通过 `addGlobalAttributeModifier` 添加的修饰符
+- 兼容 其他模组自己添加的属性
+- tooltip 文本匹配使用当前语言
 
 **注意事项：**
-- 只有**两个及以上**修饰符的属性才会被合并，单修饰符不受影响
-- 合并后如果该属性在 `hiddenAttributes` 中，整行仍然会被隐藏——合并和隐藏互不冲突
-- 合并行在原位置插入，不影响 tooltip 其他行的顺序
+- 只有一个修饰符时不变，两个及以上才合并
+- 攻击伤害永远在攻击速度上面，合并后自动检查并修正
+- 合并和 `hiddenAttributes` 互不冲突——合并后的行一样可以被隐藏
 
 ---
 
@@ -330,17 +348,20 @@ mergeModifiers = false:          mergeModifiers = true:
 
 ## 功能执行顺序
 
-了解顺序有助于排查"为什么不该出现的还在/该出现的不在"的问题：
+了解顺序有助于排查"为什么不该出现的还在/该出现的不在"的问题。所有功能按以下顺序执行，**后面的可以覆盖前面的结果**：
 
 ```
-1. 隐藏物品名称           (hideItemNames / hideAllItemNames)
-2. 检查全局白名单           (itemWhitelist → 命中则跳过 3-7)
-3. 隐藏槽位标题行           (slotHeaders)
-4. 合并多修饰符             (mergeModifiers)
-5. 隐藏属性修饰符           (hiddenAttributes)
-6. 添加自定义 tooltip       (customTooltips)
-7. 正则删除 tooltip 行      (regexRemove — 最后执行)
+1. 隐藏物品名称        — 删除第一行。hideItemNames 指定物品 / hideAllItemNames 全局
+2. 白名单检查          — itemWhitelist 命中则跳过 3-7，只保留 1+8
+3. 隐藏槽位标题行       — slotHeaders 逐槽位开关，slotHeaderWhitelist 例外
+4. 合并多修饰符          — mergeModifiers 将同属性多行汇总为一行（CRT/KubeJS 兼容）
+5. 隐藏属性修饰符       — hiddenAttributes 按注册名删除匹配行（含合并后的行）
+6. 添加自定义文字       — customTooltips 在指定位置插入，支持颜色代码和行号控制
+7. 正则删除            — regexRemove 全局匹配 + perItemRegexRemove 按物品匹配
+                         regexRemoveWhitelist 白名单排除。最后执行，可删除前面任何结果
 ```
+
+> 💡 关键点：`hiddenAttributes` 在合并之后执行 → 合并后的行一样可以被隐藏。`regexRemove` 在最后 → 就算自定义文字加上了，也能用正则删掉。
 
 ---
 
@@ -359,7 +380,16 @@ A: 按 F3+H 开启高级提示框，在背包里查看具体物品 ID。
 A: 可以，只要知道注册名（如 `minecraft:enchanted_book`），所有物品都支持。
 
 **Q: 配置里的 "generic.xxx" 属性怎么来的？**
-A: 这是 Minecraft 内部的属性标识符。配置文件注释里已经全部列出了原版 9 种属性，直接复制粘贴即可。
+A: 这是 Minecraft 内部的属性标识符。配置文件注释里已经全部列出了原版 9 种属性，直接复制粘贴即可。如果安装了 CraftTweaker 的话用 `/ct dump attribute` 可以导出所有可用属性。
+
+**Q: 合并多修饰符时，如果 CRT 加了乘法运算怎么办？**
+A: 检测到乘法（MULTIPLY_BASE / MULTIPLY_TOTAL）会自动跳过该属性的合并，保留原样显示。乘法运算涉及 `(1+amount)` 连乘，简单求和结果不准确。
+
+**Q: 合并后攻击伤害和攻击速度顺序反了？**
+A: 不应该出现。合并最后一步会强制检查并交换——攻击伤害永远在攻击速度上面。
+
+**Q: 怎么开启调试日志排查问题？**
+A: 在 `[general]` 中设置 `debug = true`，游戏控制台会输出属性检测和合并的详细信息。平时保持关闭（`false`），避免日志刷屏。
 
 **Q: 自定义文字可以用中文吗？**
 A: 可以，UTF-8 编码支持所有语言。
