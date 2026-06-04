@@ -1,4 +1,4 @@
-# JETT (Just Enough Tooltips) 使用指南
+# 提示酱（[JETT]Just Enough Tooltips）使用指南
 
 > 版本：v1.2.0 | Minecraft 1.16.x | Forge 36.2+
 
