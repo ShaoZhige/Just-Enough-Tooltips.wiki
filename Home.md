@@ -252,7 +252,7 @@ mergeModifiers = false:          mergeModifiers = true:
 | 写法 | 示例 | 说明 |
 |---|---|---|
 | 单个物品 | `minecraft:diamond_sword` | 只对钻石剑生效 |
-| 多物品 <sup>v1.3.0</sup> | `minecraft:diamond,diamond_block,emerald` | 逗号分隔，一条配置覆盖多个物品 |
+| 多物品 <sup>v1.3.0</sup> | `minecraft:diamond,minecraft:diamond_block,minecraft:emerald` | 逗号分隔，一条配置覆盖多个物品 |
 
 **指定位置：** 在文字前加 `行号:`，可以控制插在第几行：
 
@@ -303,7 +303,7 @@ mergeModifiers = false:          mergeModifiers = true:
         "minecraft:netherite_sword=§8耐久: 无限",
 
         # 多物品共用（逗号分隔）
-        "minecraft:diamond,diamond_block,emerald=0:§b★ 闪闪发光 ★"
+        "minecraft:diamond,minecraft:diamond_block,minecraft:emerald=0:§b★ 闪闪发光 ★"
     ]
 ```
 
