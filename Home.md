@@ -138,11 +138,11 @@ mergeModifiers = false:          mergeModifiers = true:
 
 ---
 
-### 3. 隐藏槽位标题行
+### 3. 隐藏槽位标题行 + 特殊标题
 
-**有什么用？** "在主手时："、"在副手时："、"在头盔时：" 这些标题行也可以去掉。
+**有什么用？** 装备栏的 "在主手时："、"在副手时：" 等标题行，以及药水箭的 "当生效后：" 都能独立开关。
 
-> ⚠️ **1.20.x 版本额外支持：** 隐藏药水箭/药水的 "当生效后：" 行（`hidePotionEffectHeader`）。
+> ⚠️ **1.20.x 版本额外支持：** 隐藏烟花的 "飞行时间：N" （`hideFireworkFlight`）。
 
 **配置位置：** `[slotHeaders]`
 
@@ -156,17 +156,15 @@ mergeModifiers = false:          mergeModifiers = true:
 | `hideChest` | 在盔甲时 / When on body |
 | `hideLegs` | 在护腿时 / When on legs |
 | `hideFeet` | 在靴子时 / When on feet |
+| `hidePotionEffectHeader` | 当生效后： / When Applied: |
 
 **示例：**
 
 ```toml
 [slotHeaders]
-    hideMainhand = true   # 隐藏主手标题
-    hideOffhand  = false  # 保留副手标题
-    hideHead     = false
-    hideChest    = true
-    hideLegs     = false
-    hideFeet     = false
+    hideMainhand           = true   # 隐藏主手标题
+    hideOffhand            = false  # 保留副手标题
+    hidePotionEffectHeader = true   # 隐藏药水箭"当生效后："
 ```
 
 ---
@@ -198,7 +196,7 @@ mergeModifiers = false:          mergeModifiers = true:
 
 ---
 
-### 5. 全局提示文字 <sup>v1.3.0</sup>
+### 5. 全局提示文字
 
 **有什么用？** 给**所有物品**统一加上一行文字——比如服务器名称、整合包包水印、使用提示等。不需要每个物品单独配置。
 
@@ -254,7 +252,7 @@ mergeModifiers = false:          mergeModifiers = true:
 | 写法 | 示例 | 说明 |
 |---|---|---|
 | 单个物品 | `minecraft:diamond_sword` | 只对钻石剑生效 |
-| 多物品 <sup>v1.3.0</sup> | `minecraft:diamond,minecraft:diamond_block,minecraft:emerald` | 逗号分隔，一条配置覆盖多个物品 |
+| 多物品 | `minecraft:diamond,minecraft:diamond_block,minecraft:emerald` | 逗号分隔，一条配置覆盖多个物品 |
 
 **指定位置：** 在文字前加 `行号:`，可以控制插在第几行：
 
@@ -402,15 +400,15 @@ mergeModifiers = false:          mergeModifiers = true:
 了解顺序有助于排查"为什么不该出现的还在/该出现的不在"的问题。所有功能按以下顺序执行，**后面的可以覆盖前面的结果**：
 
 ```
-1. 隐藏物品名称        — 删除第一行。hideItemNames 指定物品 / hideAllItemNames 全局
-2. 全局提示文字 🆕     — globalTooltip 对所有物品（黑名单除外）添加统一文字
-3. 白名单检查          — itemWhitelist 命中则跳过 4-9，只保留 2+7
-4. 隐藏槽位标题行       — slotHeaders 逐槽位开关，slotHeaderWhitelist 例外
-5. 合并多修饰符          — mergeModifiers 将同属性多行汇总为一行（CRT/KubeJS 兼容）
-6. 隐藏属性修饰符       — hiddenAttributes 按注册名删除匹配行（含合并后的行）
-7. 添加自定义文字       — customTooltips 在指定位置插入，支持多物品共用和颜色代码
-8. 正则删除            — regexRemove 全局匹配 + perItemRegexRemove 按物品匹配
-                         regexRemoveWhitelist 白名单排除。最后执行，可删除前面任何结果
+1. 隐藏物品名称    — 删除第一行。hideItemNames 指定物品 / hideAllItemNames 全局
+2. 全局提示文字    — globalTooltip 对所有物品（黑名单除外）添加统一文字
+3. 白名单检查    — itemWhitelist 命中则跳过 4-9，只保留 2+7
+4. 隐藏槽位标题行    — slotHeaders 逐槽位开关，slotHeaderWhitelist 例外
+5. 合并多修饰符    — mergeModifiers 将同属性多行汇总为一行（CRT/KubeJS 兼容）
+6. 隐藏属性修饰符    — hiddenAttributes 按注册名删除匹配行（含合并后的行）
+7. 添加自定义文字    — customTooltips 在指定位置插入，支持多物品共用和颜色代码
+8. 正则删除    — regexRemove 全局匹配 + perItemRegexRemove 按物品匹配
+    regexRemoveWhitelist 白名单排除。最后执行，可删除前面任何结果
 ```
 
 > 💡 关键点：`globalTooltip` 在白名单检查之前执行 → 白名单物品也能收到全局提示。`hiddenAttributes` 在合并之后执行 → 合并后的行一样可以被隐藏。`regexRemove` 在最后 → 就算自定义文字加上了，也能用正则删掉。
