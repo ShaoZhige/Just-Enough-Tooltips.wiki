@@ -1,6 +1,6 @@
 # JETT (Just Enough Tooltips) 使用指南
 
-> 版本：v1.3.0 | Minecraft 1.16.x | Forge 36.2+
+> 版本：v1.4.0 | Minecraft 1.16.x | Forge 36.2+
 
 ---
 
@@ -12,7 +12,7 @@ JETT 让你**完全掌控物品提示框（tooltip）的显示内容**——隐�
 
 ## 快速开始
 
-1. 把 `JETT-1.16.x-1.3.0.jar` 丢进 `mods/` 文件夹
+1. 把 `JETT-1.16.x-1.4.0.jar` 丢进 `mods/` 文件夹
 2. 启动游戏一次，会自动生成配置文件 `config/jett-common.toml`
 3. 关闭游戏，打开配置，按需开启功能
 4. 重新进游戏，效果生效
@@ -141,6 +141,8 @@ mergeModifiers = false:          mergeModifiers = true:
 ### 3. 隐藏槽位标题行
 
 **有什么用？** "在主手时："、"在副手时："、"在头盔时：" 这些标题行也可以去掉。
+
+> ⚠️ **1.20.x 版本额外支持：** 隐藏药水箭/药水的 "当生效后：" 行（`hidePotionEffectHeader`）。
 
 **配置位置：** `[slotHeaders]`
 
