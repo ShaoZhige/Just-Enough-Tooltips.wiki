@@ -1,6 +1,6 @@
 # JETT (Just Enough Tooltips) 使用指南
 
-> 版本：v1.4.0 | Minecraft 1.16.x | Forge 36.2+
+> 版本：v1.5.0 | Minecraft 1.16.1-1.16.5 | Forge 32+
 
 ---
 
@@ -12,7 +12,7 @@ JETT 让你**完全掌控物品提示框（tooltip）的显示内容**——隐�
 
 ## 快速开始
 
-1. 把 `JETT-1.16.x-1.4.0.jar` 丢进 `mods/` 文件夹
+1. 把 `JETT-1.16.x-1.5.0.jar` 丢进 `mods/` 文件夹
 2. 启动游戏一次，会自动生成配置文件 `config/jett-common.toml`
 3. 关闭游戏，打开配置，按需开启功能
 4. 重新进游戏，效果生效
